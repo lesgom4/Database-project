@@ -128,10 +128,21 @@ app.get("/dbTest", async(req, res) => {
     }
 });//dbTest
 
-app.listen(3000, ()=>{
-    console.log("Express server running")
-});
 
+app.get('/order', isUserAuthenticated, (req, res) => 
+    {
+    res.render('order.ejs');
+    });
+
+app.post('/createOrder', (req, res) => 
+{
+    let order = req.body.order;
+    let quantity = req.body.quantity;
+
+    console.log(order);
+    console.log(quantity);
+
+});
 
 //middleware function
 //that checks if you're authenticated
@@ -142,3 +153,11 @@ function isUserAuthenticated(req, res, next) {
         res.redirect('/login');
     }
 }
+
+app.listen(3000, ()=>{
+    console.log("Express server running")
+});
+
+
+
+
