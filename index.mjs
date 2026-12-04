@@ -37,8 +37,8 @@ app.get('/', isUserAuthenticated, (req, res) => {
   
 });
 
-app.get('/login', (req, res) => {
-  res.render('login.ejs');
+app.get('/login', async (req, res) => {
+    res.render('login.ejs');
   
 });
 
@@ -67,7 +67,7 @@ app.post('/login', async (req, res) => {
         req.session.role = rows[0].type;
         req.session.username = username;
         
-        res.render('home.ejs');
+        res.redirect('/');
     } else {
         res.render('login.ejs', {error : 'Bad.'});
     }
@@ -123,7 +123,7 @@ app.get('/logout', isUserAuthenticated, async (req, res) => {
 app.get('/admin', isUserAuthenticatedAdmin, async (req, res) => {
     let revanue = 0;
 
-    let ordersQuery = `SELECT * FROM Order`;
+    let ordersQuery = 'SELECT * FROM `Order`';
     const [rows] = await pool.query(ordersQuery);
     for (let row of rows) {
         revanue = revanue + row.cost;
@@ -138,7 +138,7 @@ app.get('/admin', isUserAuthenticatedAdmin, async (req, res) => {
     let foodsQuery = `Select * FROM Menu`;
     const [rows4] = await pool.query(foodsQuery);
 
-    res.render(admin.ejs, {revanue: revanue, orders: rows, users: rows2, foodOrders: rows3, foods: rows4})
+    res.render("admin.ejs", {revanue: revanue, orders: rows, users: rows2, foodOrders: rows3, foods: rows4})
 })
 
 app.get("/dbTest", async(req, res) => {
