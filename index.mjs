@@ -29,7 +29,9 @@ app.use(session({
     saveUninitialized: true,
 }));
 
-//routes
+/**
+ * Routes!
+ */
 app.get('/', isUserAuthenticated, (req, res) => {
   res.render('home.ejs');
   
@@ -118,6 +120,27 @@ app.get('/logout', isUserAuthenticated, async (req, res) => {
     })
 })
 
+app.get('/admin', isUserAuthenticatedAdmin, async (req, res) => {
+    let revanue = 0;
+
+    let ordersQuery = `SELECT * FROM Order`;
+    const [rows] = await pool.query(ordersQuery);
+    for (let row of rows) {
+        revanue = revanue + row.cost;
+    }
+
+    let usersQuery = `SELECT * FROM Login`;
+    const [rows2] = await pool.query(usersQuery);
+
+    let foodOrdersQuery = `SELECT * FROM FoodOrders`;
+    const [rows3] = await pool.query(foodOrdersQuery);
+
+    let foodsQuery = `Select * FROM Menu`;
+    const [rows4] = await pool.query(foodsQuery);
+
+    res.render(admin.ejs, {revanue: revanue, orders: rows, users: rows2, foodOrders: rows3, foods: rows4})
+})
+
 app.get("/dbTest", async(req, res) => {
   try {
         const [rows] = await pool.query("SELECT CURDATE()");
@@ -133,6 +156,10 @@ app.listen(3000, ()=>{
 });
 
 
+/**
+ * Middleware Functions
+ */
+
 //middleware function
 //that checks if you're authenticated
 function isUserAuthenticated(req, res, next) {
@@ -142,6 +169,19 @@ function isUserAuthenticated(req, res, next) {
         res.redirect('/login');
     }
 }
+
+function isUserAuthenticatedAdmin(req, res, next) {
+    if (req.session.authenticated && req.session.role == 1) {
+        next();
+    } else {
+        if(req.session.authenticated) {
+            res.redirect('/error');
+        } else {
+            res.redirect('/login');
+        }
+    }
+}
+
 
 /**
  * Login Generator Functions
