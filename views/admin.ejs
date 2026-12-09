@@ -3,9 +3,43 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Admin Landing Page</title>
+    <%-include("partials/includes.ejs") %>
+
 </head>
 <body>
+    <%-include("partials/navbar.ejs") %>
+    <h1>Admin Landing Page</h1>
+    <br>
+    <h2>Total revanue from orders: <%= revanue %></h2>
+    <br>
+    <h2>All Orders</h2>
+
+    <% for(let order of orders) { %>
+        <div>
+            <a href="/editOrder?orderId=<%= order.orderId %>">Update</a>
+        <p><%= order.orderID %></p>
+            <% for(let user of users) { %>
+                <% if (user.userID === order.userId) { %>
+                    <p><%= user.username %></p>
+                    
+                <% } %>
+            <% } %> 
+        <p><=% order.cost %></p>
+        <p>Items: </p>
+        <% for(let foodOrder of foodOrders) { %>
+            <% if(foodOrder.orderID === order.orderID) { %>
+                <% for(let food of foods) { %>
+                    <% if(food.foodID === foodOrder.foodID) { %>
+                        <p><=% food.name %></p>
+                   <% } %>
+                <% } %>
+            <% } %>
+        <% } %>
+    <% } %>
     
+    <a href="/generateUser">Generate a User</a>
+    <a href="/generateOrder">Generate an Order</a>
+
 </body>
 </html>
