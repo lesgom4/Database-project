@@ -7,50 +7,11 @@
     <title>Place an Order | Marina Bakery</title>
 </head>
 <body>
-
-    <h1>Marina Bakery</h1>
-    <h2>Place Your Order!</h2>
-
-    <form action="/createOrder" method="post">
-
-        <label for="order-input">Select a Product:</label>
-
-        <select id="order-input" name="order" required>
-            <option value="">Choose an item</option>
-
-            <optgroup label="Pastries">
-                <option value="Croissant">Croissant</option>
-                <option value="Blueberry Muffin">Blueberry Muffin</option>
-                <option value="Chocolate Chip Cookie">Chocolate Chip Cookie</option>
-                <option value="Cinnamon Roll">Cinnamon Roll</option>
-            </optgroup>
-
-            <optgroup label="Cafe Drinks">
-                <option value="Iced Latte">Iced Latte</option>
-                <option value="Cappuccino">Cappuccino</option>
-                <option value="Americano">Americano</option>
-                <option value="Hot Chocolate">Hot Chocolate</option>
-            </optgroup>
-        </select>
-
-        <br><br>
-
-        <label for="quantity-input">Quantity:</label>
-
-        <input
-            type="number"
-            id="quantity-input"
-            name="quantity"
-            min="1"
-            value="1"
-            required
-        >
-
-        <br><br>
-
-        <button type="submit">Place Order</button>
-
-    </form>
-
+    <h1>Select Food</h1>
+    <div>
+        <%= for(let food of foods) { =%>
+            <h3><%= food.name =%> </h3>
+        <%= } =%>
+    </div>
 </body>
 </html>

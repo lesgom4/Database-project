@@ -29,14 +29,16 @@ app.use(session({
     saveUninitialized: true,
 }));
 
-//routes
+/**
+ * Routes!
+ */
 app.get('/', isUserAuthenticated, (req, res) => {
   res.render('home.ejs');
   
 });
 
-app.get('/login', (req, res) => {
-  res.render('login.ejs');
+app.get('/login', async (req, res) => {
+    res.render('login.ejs');
   
 });
 
@@ -65,7 +67,7 @@ app.post('/login', async (req, res) => {
         req.session.role = rows[0].type;
         req.session.username = username;
         
-        res.render('home.ejs');
+        res.redirect('/');
     } else {
         res.render('login.ejs', {error : 'Bad.'});
     }
@@ -118,6 +120,27 @@ app.get('/logout', isUserAuthenticated, async (req, res) => {
     })
 })
 
+app.get('/admin', isUserAuthenticatedAdmin, async (req, res) => {
+    let revanue = 0;
+
+    let ordersQuery = 'SELECT * FROM `Order`';
+    const [rows] = await pool.query(ordersQuery);
+    for (let row of rows) {
+        revanue = revanue + row.cost;
+    }
+
+    let usersQuery = `SELECT * FROM Login`;
+    const [rows2] = await pool.query(usersQuery);
+
+    let foodOrdersQuery = `SELECT * FROM FoodOrders`;
+    const [rows3] = await pool.query(foodOrdersQuery);
+
+    let foodsQuery = `Select * FROM Menu`;
+    const [rows4] = await pool.query(foodsQuery);
+
+    res.render("admin.ejs", {revanue: revanue, orders: rows, users: rows2, foodOrders: rows3, foods: rows4})
+})
+
 app.get("/dbTest", async(req, res) => {
   try {
         const [rows] = await pool.query("SELECT CURDATE()");
@@ -144,6 +167,14 @@ app.post('/createOrder', (req, res) =>
 
 });
 
+/**
+ * Middleware Functions
+ */
+
+/**
+ * Middleware Functions
+ */
+
 //middleware function
 //that checks if you're authenticated
 function isUserAuthenticated(req, res, next) {
@@ -152,6 +183,191 @@ function isUserAuthenticated(req, res, next) {
     } else {
         res.redirect('/login');
     }
+}
+
+function isUserAuthenticatedAdmin(req, res, next) {
+    if (req.session.authenticated && req.session.role == 1) {
+        next();
+    } else {
+        if(req.session.authenticated) {
+            res.redirect('/error');
+        } else {
+            res.redirect('/login');
+        }
+    }
+}
+
+
+/**
+ * Login Generator Functions
+ */
+
+let letters = ['a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z'];
+let username = '';
+let password = '';
+
+function getUserLetters() {
+    let letter = letters[Math.ceil(Math.random() * (26))];
+    let numLetters = Math.ceil(Math.random() *4);
+    for(let i = 0; i < numLetters; i++) {
+        username = username + letter;
+    }
+}
+
+function getUserNumbers() {
+    let numNums = Math.ceil(Math.random() * 8);
+    for(let i = 0; i < numNums; i++) {
+        username = username + Math.floor(Math.random() * 10);
+    }
+}
+
+function generatePassword() {
+    let length = Math.ceil(Math.random() *10) + 3;
+    for(let i = 0; i < length; i++) {
+        if(Math.floor(Math.random()*2) == 0) {
+            password = password + Math.floor(Math.random() * 10);
+        } else {
+            password = password + letters[Math.ceil(Math.random() * (26))];
+        }
+    }
+}
+
+async function generateUser() {
+    getUserLetters();
+    username = username = "-";
+    getUserNumbers();
+    generatePassword();
+
+    password = await bcrypt.hash(password, 10);
+
+
+    let createUserSql = `INSERT INTO Login (username, password) 
+               VALUES (?, ?)`;
+    let params = [username, hashedPassword];
+
+    const [rows] = await pool.query(createUserSql, params);
+}
+
+/**
+ * Order Generator Functions
+ */
+
+let userId;
+let foodList = [];
+let uniqueFoodList = [];
+let quantityList = [];
+let cost = 0;
+let orderId = 0;
+
+async function getRandomUserID() {
+    //get all userIDs
+    let userIdsQuery = 
+    `SELECT userID FROM Login 
+    WHERE 1`;
+
+    let [ rows ] = await pool.query(userIdsQuery);
+
+    //select a random userid
+    userId = rows[Math.ceil(Math.random() * rows.length)];
+}
+
+async function getOrderedFoodList() {
+    //get a random number of food to order
+    let foodsOrderedNum = Math.ceil(Math.random() * 5);
+
+    //get the food table
+    let foodQuery = 
+    `SELECT * FROM Menu 
+    WHERE 1`;
+
+    let [ rows ] = await pool.query(foodQuery);
+
+    //get random foodIDs
+    for(let i = 0; i < foodsOrderedNum; i++){
+        foodList[i] = rows[Math.ceil(Math.random() * rows.length)].foodID;
+    }    
+}
+
+async function getConsolidatedFoodList() {
+    let unique;
+    //set the first unique food as first foodList item
+    uniqueFoodList[0] = foodList[0]
+    for (let i = 1; i < foodList.length; i++) {
+        unique = true;
+        for (let j = 0; j < uniqueFoodList.length; j++) {
+            //if the current food is in the unique list, it it not unique
+            if(foodList[i] === unique[j]) {
+                unique = false;
+                break;
+            }
+        }
+        //if it is unique, add to the unique list
+        if (unique === true) {
+            uniqueFoodList[i] = foodList[i];
+        }
+    }
+
+    //go through the entire food list and look for each entry for each unique id, add number of each unique id
+    //to the quantity list, indexes correspond to the same index in uniqueFoodList
+    for (let i = 0; i < uniqueFoodList.length; i++) {
+        quantityList[i] = 0;
+        for (let j = 0; j < foodList; j++) {
+            if(foodList[j] === uniqueFoodList[j]) {
+                quantityList[i] = quantityList[i] + 1;
+            }
+        }
+    }
+
+}
+
+async function getCost() {
+    //for each item in the uniqueFoodList, make a query
+    for (let i = 0; i < uniqueFoodList.length; i++) {
+        let costQuery = 
+        `SELECT cost FROM Menu 
+        WHERE foodId = ?`;
+
+    let params = [uniqueFoodList[i]];
+    const [ rows2 ] = await pool.query(costQuery, params);
+    //cost will be the queried food cost * the correspondig quantity in quantityList
+    cost = cost + (rows2[0] * quantityList[i]);
+    }
+}
+
+async function generateOrder() {
+    //does all the helper functions
+    getRandomUserID();
+    getOrderedFoodList();
+    getConsolidatedFoodList();
+    getCost();
+
+    // let orderIDQuery = 
+    // `SELECT orderID FROM Orders 
+    // WHERE 1`;
+
+    // let [ rows3 ] = await pool.query(orderIDQuery);
+    // nextOrderId = rows3[rows3.length-1];
+
+    //makes query with all the data we collected
+    let createOrderSql = `INSERT INTO Order (userId, cost) 
+               VALUES (?, ?)`;
+    let orderParams = [userId, cost];
+    const [ rows3 ] = await pool.query(createOrderSql, orderParams);
+    //saves orderId for use with FoodOrders table
+    orderId = rows3[0].orderId;
+
+
+    //go through uniqueFoodList, get the ID and quantity 
+    for(let i = 0; i < uniqueFoodList.length; i++) {
+        foodID = uniqueFoodList[i];
+        quantity = quantityList[i];
+        //make a query with the unique foodID, its corresponding quantity, and this order's ID
+        let createFoodOrderSQL = `INSERT INTO FoodOrders (userID, foodID, quantity) 
+               VALUES (?, ?)`;
+        let foodOrderParams = [orderId, foodID, quantity];
+        const [ rows4 ] = await pool.query(createFoodOrderSQL, foodOrderParams);
+    }
+
 }
 
 app.listen(3000, ()=>{
