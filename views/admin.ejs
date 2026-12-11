@@ -25,7 +25,7 @@
                     
                 <% } %>
             <% } %> 
-        <p><=% order.cost %></p>
+        <p><%= order.cost %></p>
         <p>Items: </p>
         <% for(let foodOrder of foodOrders) { %>
             <% if(foodOrder.orderID === order.orderID) { %>
