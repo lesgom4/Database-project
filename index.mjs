@@ -110,7 +110,7 @@ app.post('/createUser', async (req, res) => {
 
 app.get('/menu', isUserAuthenticated, async (req, res) => {
 
-    let query = 'SELECT * FROM menu';
+    let query = 'SELECT * FROM Menu';
     const [rows] = await pool.query(query);
     console.log(rows);
     
@@ -411,6 +411,21 @@ app.get('/foodNames', async (req, res) => {
     } catch (error) {
         console.error(error);
         res.status(500).send('Unable to retrieve food names');
+    }
+});
+
+app.get('/menu', isUserAuthenticated, async (req, res) => {
+    try {
+        let query = 'SELECT * FROM Menu';
+        const [rows] = await pool.query(query);
+
+        console.log(rows);
+
+        res.render('menu.ejs', { menu: rows });
+
+    } catch (error) {
+        console.error("MENU ERROR:", error);
+        res.status(500).send('Unable to load menu');
     }
 });
 
