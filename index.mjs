@@ -2,11 +2,19 @@ import express from 'express';
 import mysql from 'mysql2/promise';
 import bcrypt from 'bcrypt';
 import session from 'express-session';
-
+const apiKey ='noms_sk_live_FoTIGZOiCqxB9lF4ahAtBodr25NVAsle3sfwiF' 
 const app = express();
+
 
 app.set('view engine', 'ejs');
 app.use(express.static('public'));
+
+
+app.use((req, res, next) => {
+    console.log("REQUEST RECEIVED:", req.method, req.url);
+    next();
+});
+
 
 //for Express to get values using the POST method
 app.use(express.urlencoded({extended:true}));
@@ -152,20 +160,14 @@ app.get("/dbTest", async(req, res) => {
 });//dbTest
 
 
-app.get('/order', isUserAuthenticated, (req, res) => 
-    {
-    res.render('order.ejs');
-    });
+app.get('/order', isUserAuthenticated, async (req, res) => {
+    const [rows] = await pool.query('SELECT * FROM Menu');
 
-app.post('/createOrder', (req, res) => 
-{
-    let order = req.body.order;
-    let quantity = req.body.quantity;
-
-    console.log(order);
-    console.log(quantity);
-
+    res.render('order.ejs', { foods: rows });
 });
+
+
+
 
 /**
  * Middleware Functions
@@ -370,10 +372,51 @@ async function generateOrder() {
 
 }
 
-app.listen(3000, ()=>{
-    console.log("Express server running")
+
+
+
+app.get('/apiTest', async (req, res) => {
+    try {
+        const response = await fetch(
+            'https://api.noms.sh/v1/foods?page_size=3&q=apple',
+            {
+                headers: {
+                    'X-API-Key': apiKey
+                }
+            }
+        );
+
+        const result = await response.text();
+
+        console.log("API Status:", response.status);
+        console.log("Content Type:", response.headers.get('content-type'));
+        console.log("API Response:", result);
+
+        res.status(response.status).send(result);
+
+    } catch (error) {
+        console.error("API ERROR:", error);
+        res.status(500).send(error.message);
+    }
 });
 
+app.get('/foodNames', async (req, res) => {
+    try {
+        const [rows] = await pool.query(
+            'SELECT foodID, name FROM Menu'
+        );
+
+        res.json(rows);
+
+    } catch (error) {
+        console.error(error);
+        res.status(500).send('Unable to retrieve food names');
+    }
+});
+
+app.listen(3000, ()=>
+    {
+    console.log("Express server running")})
 
 
 
