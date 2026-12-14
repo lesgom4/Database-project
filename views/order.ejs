@@ -7,12 +7,41 @@
     <title>Place an Order | Marina Bakery</title>
 </head>
 <body>
-    <h1>Select Food</h1>
+    <h1>Place Your Order</h1>
+
+    <form action ="/createOrder" method="POST">
+    
+        <% for (let food of foods) { %>
+
     <div>
-        <%= for(let food of foods) { =%>
-            <h3><%= food.name =%> </h3>
-        <%= } =%>
+        <input
+            type="checkbox"
+            name="items[<%= food.foodID %>][selected]"
+            value="1">
+
+        <label>
+            <%= food.name %> - $<%= food.cost %>
+        </label>
+
+        <input
+            type="number"
+            name="items[<%= food.foodID %>][quantity]"
+            min="1"
+            value="1">
     </div>
+
+<% } %>
+
+            <br>
+
+            <button type="submit"> Place Order</button> 
+
+            </form>
+
+            
+        
+    
+
 
 
     
