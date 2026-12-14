@@ -2,11 +2,19 @@ import express from 'express';
 import mysql from 'mysql2/promise';
 import bcrypt from 'bcrypt';
 import session from 'express-session';
-
+const apiKey ='noms_sk_live_FoTIGZOiCqxB9lF4ahAtBodr25NVAsle3sfwiF' 
 const app = express();
+
 
 app.set('view engine', 'ejs');
 app.use(express.static('public'));
+
+
+app.use((req, res, next) => {
+    console.log("REQUEST RECEIVED:", req.method, req.url);
+    next();
+});
+
 
 //for Express to get values using the POST method
 app.use(express.urlencoded({extended:true}));
@@ -102,7 +110,7 @@ app.post('/createUser', async (req, res) => {
 
 app.get('/menu', isUserAuthenticated, async (req, res) => {
 
-    let query = 'SELECT * FROM menu';
+    let query = 'SELECT * FROM Menu';
     const [rows] = await pool.query(query);
     console.log(rows);
     
@@ -153,10 +161,19 @@ app.get("/dbTest", async(req, res) => {
 });//dbTest
 
 
-app.get('/order', isUserAuthenticated, (req, res) => 
-    {
-    res.render('order.ejs');
-    });
+app.get('/order', isUserAuthenticated, async (req, res) => {
+    const [rows] = await pool.query('SELECT * FROM Menu');
+
+    res.render('order.ejs', { foods: rows });
+});
+
+
+
+
+app.get('/generateUser', (req, res) => {
+    generateUser();
+    res.redirect('/admin');
+});
 
 app.post('/createOrder', (req, res) => 
 {
@@ -166,38 +183,8 @@ app.post('/createOrder', (req, res) =>
     console.log(order);
     console.log(quantity);
 
-});
-
-app.get('/generateUser', (req, res) => {
-    generateUser();
-    res.redirect('/admin');
-});
-
-app.get('/generateOrder', (req, res) => {
-    generateOrder();
-    res.redirect('/admin');
-});
-
-app.get('/editOrder', async (req, res) => {
-
-    let orderId = req.query.orderId;
-    let orderObject = await getOrderById(orderId);
 
 
-    if (quoteObject == null) {
-        res.redirect('/quoteList');
-    } else {
-        let formData = await getOrderFormData();
-        let formObject = orderObject; // the first record should be the quote we're editing
-
-        //breaking this down:
-        //formData is the data for the dropdown lists
-        //form object is the "starter" information for the quote we're editing so
-        //      it can get plugged into the form
-        //formErrors is empty  
-        res.render('editQuote.ejs', { formData, formObject, formErrors: {} });
-    }
-});
 
 /**
  * Helper Functions
@@ -433,10 +420,66 @@ async function generateOrder() {
 
 }
 
-app.listen(3000, ()=>{
-    console.log("Express server running")
+
+
+
+app.get('/apiTest', async (req, res) => {
+    try {
+        const response = await fetch(
+            'https://api.noms.sh/v1/foods?page_size=3&q=apple',
+            {
+                headers: {
+                    'X-API-Key': apiKey
+                }
+            }
+        );
+
+        const result = await response.text();
+
+        console.log("API Status:", response.status);
+        console.log("Content Type:", response.headers.get('content-type'));
+        console.log("API Response:", result);
+
+        res.status(response.status).send(result);
+
+    } catch (error) {
+        console.error("API ERROR:", error);
+        res.status(500).send(error.message);
+    }
 });
 
+app.get('/foodNames', async (req, res) => {
+    try {
+        const [rows] = await pool.query(
+            'SELECT foodID, name FROM Menu'
+        );
+
+        res.json(rows);
+
+    } catch (error) {
+        console.error(error);
+        res.status(500).send('Unable to retrieve food names');
+    }
+});
+
+app.get('/menu', isUserAuthenticated, async (req, res) => {
+    try {
+        let query = 'SELECT * FROM Menu';
+        const [rows] = await pool.query(query);
+
+        console.log(rows);
+
+        res.render('menu.ejs', { menu: rows });
+
+    } catch (error) {
+        console.error("MENU ERROR:", error);
+        res.status(500).send('Unable to load menu');
+    }
+});
+
+app.listen(3000, ()=>
+    {
+    console.log("Express server running")})
 
 
 
