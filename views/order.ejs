@@ -6,6 +6,8 @@
     <title>Place an Order | Marina Bakery</title>
 </head>
 <body>
+<%- include('partials/includes') %>
+<%- include('partials/navbar') %>
     <h1>Place Your Order</h1>
 
     <form action="/createOrder" method="POST">
@@ -35,5 +37,9 @@
         <button type="submit">Place Order</button>
 
     </form>
+
+    <footer>
+    <p>&copy; 2026 Marina Bakery.</p>
+    </footer>
 </body>
 </html>

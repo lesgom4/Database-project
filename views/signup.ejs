@@ -1,24 +1,45 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
 
-    <h1>Sign Up!</h1>
-    <form action="/createUser" Method="post">
-        <label for="username-input">Username</label>
-        <input id="username-input" name="username">
-        <br>
-        <label for="password-input">Password</label>
-        <input id="password-input" name="password">
+<%- include('partials/includes') %>
+<%- include('partials/navbar') %>
 
-        <button>Create User</button>
-    </form>
+<main class="login-container">
 
+    <div class="login-card">
 
-    
-</body>
-</html>
+        <h1>Marina Bakery</h1>
+        <p>Create an account with us!</p>
+
+        <form action="/createUser" method="POST">
+
+            <label for="username-input">Username</label>
+            <input
+                type="text"
+                id="username-input"
+                name="username"
+                placeholder="Enter a username"
+                required>
+
+            <label for="password-input">Password</label> 
+            <input
+                type="password"
+                id="password-input"
+                name="password"
+                placeholder="Enter a password"
+                required>
+
+            <button type="submit">Sign Up</button>
+
+        </form>
+
+        <p class="signup-text">
+            Already have an account?
+            <a href="/login">Login</a>
+        </p>
+
+    </div>
+
+</main>
+
+<footer>
+    <p>&copy; 2026 Marina Bakery.</p>
+    </footer>

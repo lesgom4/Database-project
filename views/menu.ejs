@@ -7,6 +7,8 @@
     <title>Marina Bakery Menu</title>
 </head>
 <body>
+<%- include('partials/includes') %>
+<%- include('partials/navbar') %>
     <h1>Menu</h1>
 
     <% for(let item of menu) { %>
@@ -21,5 +23,9 @@
         </div>
     <% } %>
 
+
+    <footer>
+    <p>&copy; 2026 Marina Bakery.</p>
+    </footer>
 </body>
 </html>
