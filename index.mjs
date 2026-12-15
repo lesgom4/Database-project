@@ -184,6 +184,7 @@ app.post('/createOrder', isUserAuthenticated, async (req, res) => {
             return res.status(400).send('Please select at least one item.');
         }
 
+        //gets prices from data base 
         await connection.beginTransaction();
 
         // Get food prices from Menu
@@ -213,7 +214,7 @@ app.post('/createOrder', isUserAuthenticated, async (req, res) => {
             totalCost += Number(food.cost) * item.quantity;
         }
 
-        // Insert order into Order table
+        // Insert order into Order table using user ID
         const [orderResult] = await connection.query(
             'INSERT INTO `Order` (userId, cost) VALUES (?, ?)',
             [req.session.userID, totalCost]
@@ -222,6 +223,7 @@ app.post('/createOrder', isUserAuthenticated, async (req, res) => {
         const orderID = orderResult.insertId;
 
         // Insert food items into FoodOrders table
+        // connects orderID, foodID, and quantity
         for (let item of selectedItems) {
             await connection.query(
                 `INSERT INTO FoodOrders (orderID, foodID, quantity)
