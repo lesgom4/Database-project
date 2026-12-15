@@ -11,7 +11,7 @@ app.use(express.static('public'));
 
 
 app.use((req, res, next) => {
-    console.log("REQUEST RECEIVED:", req.method, req.url);
+   
     next();
 });
 
@@ -74,6 +74,7 @@ app.post('/login', async (req, res) => {
         req.session.authenticated = true;
         req.session.role = rows[0].type;
         req.session.username = username;
+        req.session.userID = rows [0].userID;
         
         res.redirect('/');
     } else {
@@ -149,15 +150,7 @@ app.get('/admin', isUserAuthenticatedAdmin, async (req, res) => {
     res.render("admin.ejs", {revanue: revanue, orders: rows, users: rows2, foodOrders: rows3, foods: rows4})
 })
 
-app.get("/dbTest", async(req, res) => {
-  try {
-        const [rows] = await pool.query("SELECT CURDATE()");
-        res.send(rows);
-    } catch (err) {
-        console.error("Database error:", err);
-        res.status(500).send("Database error!");
-    }
-});//dbTest
+
 
 
 app.get('/order', isUserAuthenticated, async (req, res) => {
@@ -167,7 +160,93 @@ app.get('/order', isUserAuthenticated, async (req, res) => {
 });
 
 
+app.post('/createOrder', isUserAuthenticated, async (req, res) => {
+    const connection = await pool.getConnection();
 
+    try {
+        const items = req.body.items || {};
+
+
+        // Get selected foods with quantities greater than 0
+        const selectedItems = Object.entries(items)
+            .filter(([key, quantity]) =>
+                Number.isInteger(Number(quantity)) &&
+                Number(quantity) > 0
+            )
+            .map(([key, quantity]) => ({
+                foodID: Number(key.split('_')[0]),
+                quantity: Number(quantity)
+            }));
+
+        console.log("Selected items:", selectedItems);
+
+        if (selectedItems.length === 0) {
+            return res.status(400).send('Please select at least one item.');
+        }
+
+        await connection.beginTransaction();
+
+        // Get food prices from Menu
+        const foodIDs = selectedItems.map(item => item.foodID);
+        const placeholders = foodIDs.map(() => '?').join(',');
+
+        const [foods] = await connection.query(
+            `SELECT foodID, cost FROM Menu
+             WHERE foodID IN (${placeholders})`,
+            foodIDs
+        );
+
+        console.log("Foods found in database:", foods);
+
+        if (foods.length !== selectedItems.length) {
+            throw new Error('One or more selected food items were not found.');
+        }
+
+        // Calculate total cost
+        let totalCost = 0;
+
+        for (let item of selectedItems) {
+            const food = foods.find(
+                food => Number(food.foodID) === item.foodID
+            );
+
+            totalCost += Number(food.cost) * item.quantity;
+        }
+
+        // Insert order into Order table
+        const [orderResult] = await connection.query(
+            'INSERT INTO `Order` (userId, cost) VALUES (?, ?)',
+            [req.session.userID, totalCost]
+        );
+
+        const orderID = orderResult.insertId;
+
+        // Insert food items into FoodOrders table
+        for (let item of selectedItems) {
+            await connection.query(
+                `INSERT INTO FoodOrders (orderID, foodID, quantity)
+                 VALUES (?, ?, ?)`,
+                [orderID, item.foodID, item.quantity]
+            );
+        }
+
+        await connection.commit();
+
+        res.send(
+            `Order placed successfully! Your order total is $${totalCost.toFixed(2)}.`
+        );
+
+    } catch (error) {
+        await connection.rollback();
+
+        console.error('CREATE ORDER ERROR:', error);
+
+        res.status(500).send('Unable to place your order.');
+
+    } finally {
+        connection.release();
+    }
+});
 
 /**
  * Middleware Functions
@@ -385,28 +464,6 @@ app.get('/apiTest', async (req, res) => {
                 }
             }
         );
-
-        const result = await response.text();
-
-        console.log("API Status:", response.status);
-        console.log("Content Type:", response.headers.get('content-type'));
-        console.log("API Response:", result);
-
-        res.status(response.status).send(result);
-
-    } catch (error) {
-        console.error("API ERROR:", error);
-        res.status(500).send(error.message);
-    }
-});
-
-app.get('/foodNames', async (req, res) => {
-    try {
-        const [rows] = await pool.query(
-            'SELECT foodID, name FROM Menu'
-        );
-
-        res.json(rows);
 
     } catch (error) {
         console.error(error);
