@@ -1,0 +1,135 @@
+body {
+    background-color: #fdf6ee;
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+.navbar {
+    background-color: #4b3028;
+    padding: 15px;
+}
+
+.navbar-brand {
+    color: #4b3028;
+    font-size: 24px;
+    text-decoration: none;
+}
+
+.nav-link {
+    color: #4b3028;
+    text-decoration: none;
+    padding: 10px;
+}
+
+.nav-link:hover {
+    color: #e8c7a5;
+}
+
+main {
+    padding: 30px;
+}
+
+h1 {
+    color: #4b3028;
+    text-align: center;
+}
+
+footer {
+    background-color: #4b3028;
+    color: white;
+    text-align: center;
+    padding: 15px;
+    margin-top: 30px;
+}
+
+body {
+    background-color: #fdf6ee;
+    color: #4b3028;
+    font-family: Arial, sans-serif;
+}
+
+h1, h2, h3 {
+    color: #4b3028;
+}
+
+.home-image {
+    width: 80%;
+    max-width: 900px;
+    height: 400px;
+    object-fit: cover;
+    display: block;
+    margin: 20px auto;
+    border-radius: 12px;
+}
+
+.login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 75vh;
+    padding: 30px;
+}
+
+.login-card {
+    background-color: white;
+    width: 100%;
+    max-width: 420px;
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+    text-align: center;
+}
+
+.login-card h1 {
+    color: #4b3028;
+    margin-bottom: 10px;
+}
+
+.login-card p {
+    color: #765c50;
+}
+
+.login-card form {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+}
+
+.login-card label {
+    margin-top: 15px;
+    margin-bottom: 5px;
+    font-weight: bold;
+    color: #4b3028;
+}
+
+.login-card input {
+    padding: 12px;
+    border: 1px solid #c9b8a8;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+.login-card button {
+    margin-top: 25px;
+    padding: 12px;
+    background-color: #4b3028;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.login-card button:hover {
+    background-color: #765044;
+}
+
+.signup-text {
+    margin-top: 20px;
+}
+
+.signup-text a {
+    color: #8b5140;
+    font-weight: bold;
+}
