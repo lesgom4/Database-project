@@ -147,7 +147,7 @@ app.get('/admin', isUserAuthenticatedAdmin, async (req, res) => {
     let foodsQuery = `Select * FROM Menu`;
     const [rows4] = await pool.query(foodsQuery);
 
-    res.render("admin.ejs", {revanue: revanue, orders: rows, users: rows2, foodOrders: rows3, foods: rows4})
+    res.render("admin.ejs", {revanue: revanue, orders: rows, users: rows2, foodOrders: rows3, foods: rows4});
 })
 
 app.get("/dbTest", async(req, res) => {
@@ -170,7 +170,7 @@ app.get('/order', isUserAuthenticated, async (req, res) => {
 
 
 
-app.get('/generateUser', (req, res) => {
+app.get('/generateUser', isUserAuthenticatedAdmin, async (req, res) => {
     generateUser();
     res.redirect('/admin');
 });
@@ -182,7 +182,98 @@ app.post('/createOrder', (req, res) =>
 
     console.log(order);
     console.log(quantity);
+});
 
+app.get('/editOrder', isUserAuthenticated, async (req, res) => {
+
+    let orderId = req.query.orderId;
+    console.log("id: " + orderId);
+    let orderObject = await getOrderById(orderId);
+    console.log("order: " + orderObject);
+
+
+    if (orderObject == null) {
+        res.redirect('/error');
+    } else {
+        let foodsQuery = `Select * FROM Menu`;
+        const [rows4] = await pool.query(foodsQuery);
+        let foodsA = rows4;
+        let foodOrdersA = await getFoodOrderData(orderId);
+        console.log("foodOrders: " + foodOrdersA);
+        let orderA = orderObject[0]; 
+
+        res.render("editOrder.ejs", { foods: foodsA, foodOrders: foodOrdersA, order: orderA });
+    }
+});
+
+app.post('/updateOrder', isUserAuthenticated, async (req, res) => {
+    let newFoodArray = req.body.addedFoods;
+    let orderID = req.body.orderID;
+    let currentCost = req.body.cost;
+
+    let newCost = currentCost;
+
+    for (let food of newFoodArray) {
+        let foodQuery = 'Select * FROM Menu WHERE foodID = ?';
+        let params = food;
+        const [rows] = await pool.query(foodQuery, params);
+        newCost += rows[0].cost;
+        let one = 1;
+
+        if (isUniqueFood(food, orderID)) {
+            let updateFoodOrderSQL = `UPDATE FoodOrders SET quantity = ? WHERE orderID = ?, foodID = ?`;
+            let foodOrderParams = [1, orderID, food];
+            const [ rows2 ] = await pool.query(updateFoodOrderSQL, foodOrderParams);
+        } else {
+            let createFoodOrderSQL = `INSERT INTO FoodOrders (orderID, foodID, quantity) 
+            VALUES (?, ?, ?)`;
+            let foodOrderParams = [orderID, food, one];
+            const [ rows3 ] = await pool.query(createFoodOrderSQL, foodOrderParams);
+        }
+    }
+
+    let updateOrderSQL = `UPDATE Order SET cost = ? Where orderID = ?`
+    let orderParams = [newCost, orderID];
+    const [ rows4 ] = await pool.query(updateOrderSQL, orderParams);
+
+    res.redirect('/user');
+});
+
+app.get('/user', isUserAuthenticated, async (req, res) => {
+    if (req.session.role === 1) {
+        res.redirect('/admin');
+    } else {
+        let userIDQuery = 'SELECT userID From Login WHERE username = ?';
+        let params0 = req.session.username;
+        const [rows0] = await pool.query(userIDQuery, params0);
+        let ordersQuery = 'SELECT * FROM `Order` WHERE userId = ?';
+        let params1 = rows0[0].userID;
+        const [rows] = await pool.query(ordersQuery, params1);
+
+        let allFoodOrders = [];
+
+        for (let row of rows) {
+            let foodOrdersQuery = `SELECT * FROM FoodOrders where orderId = ?`;
+            let params2 = row.orderID;
+            const [rows2] = await pool.query(foodOrdersQuery, params2);
+
+            for (let i = 0; i < rows2.length; i++) {
+                console.log(i);
+                allFoodOrders[allFoodOrders.length] = rows2[i];
+            }
+
+        
+        }
+        
+
+        let foodsQuery = `Select * FROM Menu`;
+        const [rows3] = await pool.query(foodsQuery);
+
+
+
+        res.render("user.ejs", {orders: rows, foodOrders: allFoodOrders, foods: rows3, username: req.session.username})
+    }
+});
 
 
 
@@ -195,11 +286,28 @@ async function getFoodOrderData(orderID) {
     let params = [orderID];
     const [ rows ] = await pool.query(foodOrderQuery, params);
 
-    for(let row of rows) {
-        let foodOrderQuery = `SELECT * FROM Menu WHERE foodID = ?`;
-        let params = [rows[i].foodID];
-        const [ rows2 ] = await pool.query(foodOrderQuery, params);
+    return rows;
+}
+
+async function getOrderById(orderID) {
+    let ordersQuery = 'SELECT * FROM `Order` WHERE orderId = ?';
+    let params = orderID;
+    const [rows] = await pool.query(ordersQuery, params);
+    console.log(rows[0].cost);
+    return rows;
+}
+
+async function isUniqueFood(foodID, orderID) {
+    let foodOrders = await getFoodOrderData(orderID);
+    console.log("fo " + foodOrders);
+
+    for(let foodOrder of foodOrders) {
+        if (foodOrder.foodID === foodID) {
+            return true;
+        }
     }
+
+    return false;
 }
 
 /**
