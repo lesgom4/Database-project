@@ -1,31 +1,83 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Marina Bakery Menu</title>
-</head>
-<body>
 <%- include('partials/includes') %>
 <%- include('partials/navbar') %>
+
+<main class="menu-page">
+
     <h1>Menu</h1>
 
-    <% for(let item of menu) { %>
-        <div>
-            <h2><%= item.name %></h2>
+    <div class="menu-container">
 
-            <p>Price: $<%= item.cost %></p>
+        <% for (let food of menu) { %>
 
-            <img src="<%= item.url %>"
-                 alt="<%= item.name %>"
-                 width="200">
-        </div>
-    <% } %>
+            <div class="menu-item">
 
+                <img
+                    src="<%= food.url %>"
+                    alt="<%= food.name %>"
+                    class="menu-image"
+                >
 
-    <footer>
-    <p>&copy; 2026 Marina Bakery.</p>
-    </footer>
-</body>
-</html>
+                <div class="menu-title">
+
+                    <h2><%= food.name %></h2>
+
+                    <% if (favorites.includes(Number(food.foodID))) { %>
+
+                        <i
+                            onclick="toggleFavorite(<%= food.foodID %>, this)"
+                            class="bi bi-heart-fill favorite-heart">
+                        </i>
+
+                    <% } else { %>
+
+                        <i
+                            onclick="toggleFavorite(<%= food.foodID %>, this)"
+                            class="bi bi-heart favorite-heart">
+                        </i>
+
+                    <% } %>
+
+                </div>
+
+                <p>Price: $<%= food.cost %></p>
+
+            </div>
+
+        <% } %>
+
+    </div>
+
+</main>
+
+<script>
+async function toggleFavorite(foodID, heart) {
+
+    let isFavorite = heart.classList.contains('bi-heart-fill');
+
+    let url = isFavorite ? '/unlikeFood' : '/likeFood';
+
+    let response = await fetch(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ foodID: foodID })
+    });
+
+    let result = await response.json();
+
+    if (result.successful) {
+
+        if (isFavorite) {
+            heart.classList.remove('bi-heart-fill');
+            heart.classList.add('bi-heart');
+        } else {
+            heart.classList.remove('bi-heart');
+            heart.classList.add('bi-heart-fill');
+        }
+
+    }
+}
+</script>
+
