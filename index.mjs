@@ -292,17 +292,17 @@ app.post('/updateOrder', isUserAuthenticated, async (req, res) => {
     let orderID = req.body.orderID;
     let currentCost = req.body.cost;
 
-    let newCost = currentCost;
+    let newCost = parseInt(currentCost);
 
     for (let food of newFoodArray) {
         let foodQuery = 'Select * FROM Menu WHERE foodID = ?';
         let params = food;
         const [rows] = await pool.query(foodQuery, params);
-        newCost += rows[0].cost;
-        let one = 1;
+        newCost += parseInt(rows[0].cost);
+        let originalQuantity = rows[0].quantity;
 
         if (isUniqueFood(food, orderID)) {
-            let updateFoodOrderSQL = `UPDATE FoodOrders SET quantity = ? WHERE orderID = ?, foodID = ?`;
+            let updateFoodOrderSQL = `UPDATE FoodOrders SET quantity = quantity + ? WHERE orderID = ? and foodID = ?`;
             let foodOrderParams = [1, orderID, food];
             const [ rows2 ] = await pool.query(updateFoodOrderSQL, foodOrderParams);
         } else {
@@ -313,7 +313,7 @@ app.post('/updateOrder', isUserAuthenticated, async (req, res) => {
         }
     }
 
-    let updateOrderSQL = `UPDATE Order SET cost = ? Where orderID = ?`
+    let updateOrderSQL = 'UPDATE `Order` SET cost = ? Where orderID = ?';
     let orderParams = [newCost, orderID];
     const [ rows4 ] = await pool.query(updateOrderSQL, orderParams);
 
