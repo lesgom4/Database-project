@@ -110,14 +110,59 @@ app.post('/createUser', async (req, res) => {
 });
 
 app.get('/menu', isUserAuthenticated, async (req, res) => {
+    const [rows] = await pool.query('SELECT * FROM Menu');
 
-    let query = 'SELECT * FROM Menu';
-    const [rows] = await pool.query(query);
-    console.log(rows);
-    
-    res.render('menu.ejs', {menu: rows});
-    
+    const [favoriteRows] = await pool.query(
+        'SELECT foodID FROM Favorites WHERE userID = ?',
+        [req.session.userID]
+    );
+
+    const favorites = favoriteRows.map(item => Number(item.foodID));
+
+    res.render('menu.ejs', {
+        menu: rows,
+        favorites: favorites
+    });
 });
+
+
+// Add an item to favorites
+app.post('/likeFood', isUserAuthenticated, async (req, res) => {
+    try {
+        const foodID = Number(req.body.foodID);
+
+        await pool.query(
+            'INSERT IGNORE INTO Favorites (userID, foodID) VALUES (?, ?)',
+            [req.session.userID, foodID]
+        );
+
+        res.json({ successful: true });
+
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({ successful: false });
+    }
+});
+
+
+// Remove an item from favorites
+app.post('/unlikeFood', isUserAuthenticated, async (req, res) => {
+    try {
+        const foodID = Number(req.body.foodID);
+
+        await pool.query(
+            'DELETE FROM Favorites WHERE userID = ? AND foodID = ?',
+            [req.session.userID, foodID]
+        );
+
+        res.json({ successful: true });
+
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({ successful: false });
+    }
+});
+
 
 app.get('/logout', isUserAuthenticated, async (req, res) => {
     //destroys the lockbox in locker thats assigned
@@ -500,7 +545,11 @@ app.get('/api/foods', async (req, res) => {
             error: 'Unable to retrieve food information.'
         });
     }
-}); */
+}); 
+
+add listFoodData function to get food information from NOMS API and send it to the browser
+
+*/
 
 app.get('/menu', isUserAuthenticated, async (req, res) => {
     try {
