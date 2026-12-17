@@ -629,6 +629,35 @@ app.get('/apiTest', async (req, res) => {
     }
 });
 
+
+/* 
+receives a food search from the customer & send a request to NOMS. 
+Then it would send information back to the browser to display the food information on the website.
+app.get('/api/foods', async (req, res) => {
+    try {
+        const search = req.query.search;
+
+        const fetchString =
+            `https://api.noms.sh/v1/foods?page_size=5&q=${encodeURIComponent(search)}`;
+
+        const response = await fetch(fetchString, {
+            headers: {
+                'X-API-Key': apiKey
+            }
+        });
+
+        const foodData = await response.json();
+
+        res.json(foodData);
+
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            error: 'Unable to retrieve food information.'
+        });
+    }
+}); */
+
 app.get('/menu', isUserAuthenticated, async (req, res) => {
     try {
         let query = 'SELECT * FROM Menu';
