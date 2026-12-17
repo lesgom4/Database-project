@@ -1,6 +1,6 @@
 import express from 'express';
 import mysql from 'mysql2/promise';
-import bcrypt from 'bcrypt';
+import bcrypt, { hash } from 'bcrypt';
 import session from 'express-session';
 const apiKey ='noms_sk_live_FoTIGZOiCqxB9lF4ahAtBodr25NVAsle3sfwiF' 
 const app = express();
@@ -292,17 +292,17 @@ app.post('/updateOrder', isUserAuthenticated, async (req, res) => {
     let orderID = req.body.orderID;
     let currentCost = req.body.cost;
 
-    let newCost = currentCost;
+    let newCost = parseInt(currentCost);
 
     for (let food of newFoodArray) {
         let foodQuery = 'Select * FROM Menu WHERE foodID = ?';
         let params = food;
         const [rows] = await pool.query(foodQuery, params);
-        newCost += rows[0].cost;
-        let one = 1;
+        newCost += parseInt(rows[0].cost);
+        let originalQuantity = rows[0].quantity;
 
         if (isUniqueFood(food, orderID)) {
-            let updateFoodOrderSQL = `UPDATE FoodOrders SET quantity = ? WHERE orderID = ?, foodID = ?`;
+            let updateFoodOrderSQL = `UPDATE FoodOrders SET quantity = quantity + ? WHERE orderID = ? and foodID = ?`;
             let foodOrderParams = [1, orderID, food];
             const [ rows2 ] = await pool.query(updateFoodOrderSQL, foodOrderParams);
         } else {
@@ -313,10 +313,23 @@ app.post('/updateOrder', isUserAuthenticated, async (req, res) => {
         }
     }
 
-    let updateOrderSQL = `UPDATE Order SET cost = ? Where orderID = ?`
+    let updateOrderSQL = 'UPDATE `Order` SET cost = ? Where orderID = ?';
     let orderParams = [newCost, orderID];
     const [ rows4 ] = await pool.query(updateOrderSQL, orderParams);
 
+    res.redirect('/user');
+});
+
+app.post('/deleteOrder', isUserAuthenticated, async (req, res) => {
+    let orderID = req.body.orderID;
+    let orderParams = orderID;
+
+    let removeFoodOrdersQuery = 'DELETE FROM FoodOrders WHERE orderID = ?';
+    const [rows2] = await pool.query(removeFoodOrdersQuery, orderParams);
+
+    let removeOrderQuery = 'DELETE FROM `Order` WHERE orderID = ?';
+    const [rows] = await pool.query(removeOrderQuery, orderParams);
+ 
     res.redirect('/user');
 });
 
@@ -356,6 +369,64 @@ app.get('/user', isUserAuthenticated, async (req, res) => {
     }
 });
 
+app.get('/editUser', isUserAuthenticated, async (req, res) => {
+    let username = req.query.username;
+    if (username != req.session.username) {
+        req.render('error.ejs');
+    } else {
+        let userQuery = 'SELECT * FROM Login WHERE username = ?';
+        let params = username;
+        const[rows] = await pool.query(userQuery, params);
+
+        res.render("editUser.ejs", {user: rows[0]});
+    }
+});
+
+app.post('/updateUsername', isUserAuthenticated, async (req, res) => {
+    let userID = req.body.userID;
+    let newUsername = req.body.username;
+
+    if (newUsername.length === 0) {
+        res.render('error.ejs');
+    } 
+
+    let updateUsernameQuery = 'UPDATE Login SET username = ? Where userID = ?';
+    let params = [newUsername, userID];
+    const [rows] = await pool.query(updateUsernameQuery, params);
+
+    res.render('user.ejs');
+});
+
+app.post('/updatePassword', isUserAuthenticated, async (req, res) => {
+    let userID = req.body.userID;
+    console.log("id is: " + userID);
+    let oldPassword = req.body.passwordOrig;
+    let newPassword = req.body.passwordNew;
+
+    if (oldPassword.length === 0 || newPassword.length === 0) {
+        res.render('error.ejs');
+    } 
+
+    let checkUserQuery = 
+    `SELECT * FROM Login 
+    WHERE userId = ?`;
+
+    let params = [userID];
+    const [ rows ] = await pool.query(checkUserQuery, params);
+    if (await bcrypt.compare(oldPassword, rows[0].password)) {    
+        
+    let updatePasswordQuery = 'UPDATE Login SET password = ? WHERE userID = ?';
+    let hashedPassword = await bcrypt.hash(newPassword, 10);
+    console.log(hashedPassword);
+    let params = [hashedPassword, userID];
+
+    const [rows1] = await pool.query(updatePasswordQuery, params);
+     
+        res.redirect('/user');
+    } else {
+        res.render('error.ejs');
+    }
+});
 
 
 /**
