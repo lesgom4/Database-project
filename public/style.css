@@ -133,3 +133,38 @@ h1, h2, h3 {
     color: #8b5140;
     font-weight: bold;
 }
+
+.admin-container 
+{
+    padding: 30px;
+    color:#4b3028
+}
+
+.admin-container h1 
+{
+    text-align: center;
+}
+
+.admin-order
+{
+    background-color: white;
+    padding: 215px;
+    margin: 15px 0;
+    border-radius: 10px;
+
+}
+
+.admin-order a
+{
+    color: #8b5140;
+}
+
+.admin-order p
+{
+    color: #765c50;
+}
+.admmin-container h2
+{
+    margin-top: 25px;
+    color: #4b3028;
+}

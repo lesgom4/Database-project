@@ -4,42 +4,68 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Landing Page</title>
-    <%-include("partials/includes.ejs") %>
-
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
-    <%-include("partials/navbar.ejs") %>
-    <h1>Admin Landing Page</h1>
-    <br>
-    <h2>Total revanue from orders: <%= revanue %></h2>
-    <br>
+    
+<%- include("partials/includes.ejs") %>
+<%- include("partials/navbar.ejs") %>
+
+<main class="admin-container">
+
+    <h1>Marina Bakery Admin</h1>
+
+    <h2>Total Revenue: $<%= revanue %></h2>
+
     <h2>All Orders</h2>
 
     <% for(let order of orders) { %>
-        <div>
-            <a href="/editOrder?orderId=<%= order.orderId %>">Update</a>
-        <p><%= order.orderID %></p>
+
+        <div class="admin-order">
+
+            <h3>Order #<%= order.orderID %></h3>
+
+            <a href="/editOrder?orderId=<%= order.orderID %>">Update</a>
+
             <% for(let user of users) { %>
-                <% if (user.userID === order.userId) { %>
-                    <p><%= user.username %></p>
-                    
-                <% } %>
-            <% } %> 
-        <p><=% order.cost %></p>
-        <p>Items: </p>
-        <% for(let foodOrder of foodOrders) { %>
-            <% if(foodOrder.orderID === order.orderID) { %>
-                <% for(let food of foods) { %>
-                    <% if(food.foodID === foodOrder.foodID) { %>
-                        <p><=% food.name %></p>
-                   <% } %>
+                <% if(user.userID === order.userId) { %>
+                    <p>Customer: <%= user.username %></p>
                 <% } %>
             <% } %>
-        <% } %>
+
+            <p>Cost: $<%= order.cost %></p>
+
+            <p>Items:</p>
+
+            <% for(let foodOrder of foodOrders) { %>
+                <% if(foodOrder.orderID === order.orderID) { %>
+
+                    <% for(let food of foods) { %>
+                        <% if(food.foodID === foodOrder.foodID) { %>
+                            <p><%= food.name %> - Quantity: <%= foodOrder.quantity %></p>
+                        <% } %>
+                    <% } %>
+
+                <% } %>
+            <% } %>
+
+        </div>
+
     <% } %>
-    
+
+    <h2>Admin Actions</h2>
+
     <a href="/generateUser">Generate a User</a>
+    <br>
     <a href="/generateOrder">Generate an Order</a>
+
+</main>
+
+
+
+ <footer>
+    <p>&copy; 2026 Marina Bakery.</p>
+    </footer>
 
 </body>
 </html>
