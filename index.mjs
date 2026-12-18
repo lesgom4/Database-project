@@ -125,6 +125,29 @@ app.get('/menu', isUserAuthenticated, async (req, res) => {
     });
 });
 
+app.post('/menu/filter', isUserAuthenticated, async (req, res) => {
+    let filter = req.body.filter;
+    console.log(filter);
+
+    if(!filter) {
+        res.redirect('/menu');
+    }
+    
+    const [rows] = await pool.query('SELECT * FROM Menu WHERE type = ?', filter);
+
+    const [favoriteRows] = await pool.query(
+        'SELECT foodID FROM Favorites WHERE userID = ?',
+        [req.session.userID]
+    );
+
+    const favorites = favoriteRows.map(item => Number(item.foodID));
+
+    res.render('menu.ejs', {
+        menu: rows,
+        favorites: favorites
+    });
+});
+
 
 // Add an item to favorites
 app.post('/likeFood', isUserAuthenticated, async (req, res) => {

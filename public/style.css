@@ -213,6 +213,11 @@ footer {
     margin-bottom: 35px;
 }
 
+.menu-page h3 {
+    padding: 15px;
+    margin-bottom: 10px;
+}
+
 .menu-container {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -233,6 +238,30 @@ footer {
     height: 200px;
     object-fit: cover;
     border-radius: 10px;
+}
+
+.menu-button {
+    margin-top: 25px;
+    padding: 12px;
+    background-color: #4b3028;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.menu-button:hover {
+    background-color: #765044;
+}
+
+.menu-filterdiv {
+    background-color:white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+    margin-right: 80%;
+
 }
 
 /* FOOD NAME AND HEART */

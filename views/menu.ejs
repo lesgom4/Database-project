@@ -6,6 +6,26 @@
 
     <h1>Menu</h1>
 
+    <form action="/menu/filter" method="post">
+        <h3>Filter by type:</h3>
+        <div class="menu-filterdiv">
+            <input type="radio" name="filter" value="BakedGoods">
+            <label for="BakedGoods">Baked Goods</label>
+            <br>
+            <input type="radio" name="filter" value="Drinks">
+            <label for="Drinks">Drinks</label>
+            <br>
+            <input type="radio" name="filter" value="LunchItems">
+            <label for="LunchItems">Lunch Items</label>
+            <br>
+        </div>
+        
+
+        <div>
+            <button class="menu-button">Filter</button>
+        </div> 
+    </form>
+
     <div class="menu-container">
 
         <% for (let food of menu) { %>
