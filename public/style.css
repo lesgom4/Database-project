@@ -433,3 +433,7 @@ footer {
 .delete-button:hover {
     background-color: #8d1609;
 }
+
+.favorite-heart.bi-heart-fill {
+    color: #c75b65;
+}
