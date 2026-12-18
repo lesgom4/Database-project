@@ -14,27 +14,26 @@
         <h1>Edit Order: <%= order.orderID %></h1>
 
         <div class="edit-detailscontainer">
-        <div class="edit-details">
-            <p>Cost: <%= order.cost %></p>
-        <p>Items: </p>
-        <br>
-        <% for(let foodOrder of foodOrders) { %>
-            <% if(foodOrder.orderID === order.orderID) { %>
-                <% for(let food of foods) { %>
-                    <% if(food.foodID === foodOrder.foodID) { %>
-                        <p><%=food.name %></p>
-                        <p>Quantity: <%= foodOrder.quantity %></p>
-                        <p>Cost: <%=food.cost*foodOrder.quantity %></p>
-                   <% } %>
+            <div class="edit-details">
+                <p>Cost: <%= order.cost %></p>
+            <p>Items: </p>
+            <br>
+            <% for(let foodOrder of foodOrders) { %>
+                <% if(foodOrder.orderID === order.orderID) { %>
+                    <% for(let food of foods) { %>
+                        <% if(food.foodID === foodOrder.foodID) { %>
+                            <p><%=food.name %></p>
+                            <p>Quantity: <%= foodOrder.quantity %></p>
+                            <p>Cost: <%=food.cost*foodOrder.quantity %></p>
+                    <% } %>
+                    <% } %>
+                    <br>
                 <% } %>
-                <br>
             <% } %>
-        <% } %>
-        </div>
+            </div>
         </div>
 
         <form action="/updateOrder" method="post" class="reg-text">
-
 
         <h3>Add more items?</h3>
 
@@ -43,17 +42,14 @@
 
                 <div class="edit-container">
                     
-                        <% for(let food of foods) { %>
-                    <div class="edit-item">
-                    <input type="checkbox" name="addedFoods" class="checkboxes" value="<%= food.foodID %>">
-                    <label for="<%= food.foodID %>"><%= food.name %></label>
-                     </div>
-                    <% } %>
-                   
-                    
+                    <% for(let food of foods) { %>
+                        <div class="edit-item">
+                        <input type="checkbox" name="addedFoods" class="checkboxes" value="<%= food.foodID %>">
+                        <label for="<%= food.foodID %>"><%= food.name %></label>
+                        </div>
+                    <% } %>                    
                 </div>
-                
-           
+                          
             <div class="update-buttondiv">
                 <button class="update-button">Update</button>
             </div> 
