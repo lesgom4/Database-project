@@ -266,3 +266,7 @@ footer {
 .favorite-heart:hover {
     color: #c75b65;
 }
+
+.favorite-heart.bi-heart-fill {
+    color: #c75b65;
+}

@@ -144,7 +144,6 @@ app.post('/likeFood', isUserAuthenticated, async (req, res) => {
     }
 });
 
-
 // Remove an item from favorites
 app.post('/unlikeFood', isUserAuthenticated, async (req, res) => {
     try {
