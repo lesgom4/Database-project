@@ -186,6 +186,43 @@ app.post('/unlikeFood', isUserAuthenticated, async (req, res) => {
     }
 });
 
+async function toggleFavorite(foodID, heart) {
+
+    let isFavorite = heart.classList.contains('bi-heart-fill');
+
+    let url = isFavorite ? '/unlikeFood' : '/likeFood';
+
+    try {
+        let response = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ foodID: foodID })
+        });
+
+        let result = await response.json();
+
+        if (response.ok && result.successful) {
+
+            if (isFavorite) {
+                heart.classList.remove('bi-heart-fill');
+                heart.classList.add('bi-heart');
+            } else {
+                heart.classList.remove('bi-heart');
+                heart.classList.add('bi-heart-fill');
+            }
+
+        } else {
+            alert('Unable to update favorite.');
+        }
+
+    } catch (error) {
+        console.log(error);
+        alert('Something went wrong.');
+    }
+}
+
 
 app.get('/logout', isUserAuthenticated, async (req, res) => {
     //destroys the lockbox in locker thats assigned
