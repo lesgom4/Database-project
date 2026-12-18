@@ -11,21 +11,27 @@
 <body>
     <%-include("partials/navbar.ejs") %>
         <% console.log("test: " + order.orderID) %>
-        <h1 class="title">Edit Order <%= order.orderID %></h1>
+        <h1>Edit Order: <%= order.orderID %></h1>
 
-        <p><%= order.orderID %></p>
-        <p><%= order.cost %></p>
+        <div class="edit-detailscontainer">
+        <div class="edit-details">
+            <p>Cost: <%= order.cost %></p>
         <p>Items: </p>
+        <br>
         <% for(let foodOrder of foodOrders) { %>
             <% if(foodOrder.orderID === order.orderID) { %>
                 <% for(let food of foods) { %>
                     <% if(food.foodID === foodOrder.foodID) { %>
                         <p><%=food.name %></p>
-                        <p><%=food.cost %></p>
+                        <p>Quantity: <%= foodOrder.quantity %></p>
+                        <p>Cost: <%=food.cost*foodOrder.quantity %></p>
                    <% } %>
                 <% } %>
+                <br>
             <% } %>
         <% } %>
+        </div>
+        </div>
 
         <form action="/updateOrder" method="post" class="reg-text">
 
@@ -35,23 +41,32 @@
                 <input type="hidden" name="orderID" value="<%= order.orderID %>">
                 <input type="hidden" name="cost" value="<%= order.cost %>">
 
-                
-                <% for(let food of foods) { %>
+                <div class="edit-container">
+                    
+                        <% for(let food of foods) { %>
+                    <div class="edit-item">
                     <input type="checkbox" name="addedFoods" class="checkboxes" value="<%= food.foodID %>">
                     <label for="<%= food.foodID %>"><%= food.name %></label>
-                <% } %>
+                     </div>
+                    <% } %>
+                   
+                    
+                </div>
+                
            
-            <div class="reg-text button-div">
-                <button class="button">Update</button>
+            <div class="update-buttondiv">
+                <button class="update-button">Update</button>
             </div> 
 
             
         </form>
-
+        <br>
         <form action="/deleteOrder" method="POST">
             <input type="hidden" name="orderID" value="<%= order.orderID %>">
 
-            <button class="button">Cancel Order</button>
+            <div class="update-buttondiv">
+                <button class="delete-button">Cancel order</button>
+            </div> 
         
         </form>
 

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,36 +11,54 @@
 
 <body>
     <%-include("partials/navbar.ejs") %>
-    <h1>User Landing Page</h1>
-    <br>
-    <h2>Welcome: <%= username %></h2>
 
-    <div>
-        <a href="/editUser?username=<%= username %>">Update User Information</a>
-    </div>
-        
+        <main class="admin-container">
+            <h1>User Landing Page</h1>
+            <br>
+            <h2>Welcome: <%= username %>
+            </h2>
 
-    <br>
-    <h2>Your Orders</h2>
+            <div class="userupdate-link">
+                <a href="/editUser?username=<%= username %>">Update User Information</a>
+            </div>
 
-    <% for(let order of orders) { %>
-        <div>
-            <a href="/editOrder?orderId=<%= order.orderID %>">Update</a>
-        <p><%= order.orderID %></p>
-        <p><%= order.cost %></p>
-        <p>Items: </p>
-        <% for(let foodOrder of foodOrders) { %>
-            <% if(foodOrder.orderID === order.orderID) { %>
-                <% for(let food of foods) { %>
-                    <% if(food.foodID === foodOrder.foodID) { %>
-                        <p><%=food.name %></p>
-                   <% } %>
-                <% } %>
-            <% } %>
-        <% } %>
-    <% } %>
-    
+
+            <br>
+            <h2>Your Orders</h2>
+
+            <% for(let order of orders) { %>
+            
+                <div class="admin-order">
+
+                    <h3>Order #<%= order.orderID %></h3>
+
+                    <a href="/editOrder?orderId=<%= order.orderID %>">Update</a>
+                    <p>
+                       Cost: <%= order.cost %>
+                    </p>
+                    <p>Items: </p>
+                    <% for(let foodOrder of foodOrders) { %>
+                        <% if(foodOrder.orderID===order.orderID) { %>
+                            <% for(let food of foods) { %>
+                                <% if(food.foodID===foodOrder.foodID) { %>
+                                    <p>
+                                        <%=food.name %> - Quantity: <%=foodOrder.quantity%>
+                                    </p>
+                                    <% } %>
+                                        <% } %>
+                                            <% } %>
+                                                <% } %>
+                                                </div>
+                                                    <% } %>
+                
+        </main>
+
+    <footer>
+    <p>&copy; 2026 Marina Bakery.</p>
+    </footer>
+
 
 
 </body>
+
 </html>

@@ -3,37 +3,45 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Edit Account</title>
+    <%-include("partials/includes.ejs") %>
 </head>
 <body>
     <%-include("partials/navbar.ejs") %>
-        <h1 class="title">Edit User Account:  <%= user.username %></h1>
+        <h1 >Edit User Account:  <%= user.username %></h1>
 
         <form action="/updateUsername" method="post">
             <h3>Update your Username!</h3>
-            <input type="hidden" name="userID" value="<%= user.userID %>">
+            <div class="edit-item">
+                <input type="hidden" name="userID" value="<%= user.userID %>">
 
             <label for="username">Change Username?</label>
             <input name="username" value="<%= user.username %>">
+            </div>
+            
 
-           <div class="reg-text button-div">
-                <button class="button">Update Username</button>
+           <div class="update-buttondiv">
+                <button class="update-button">Update Username</button>
             </div> 
 
         </form>
 
         <form action="/updatePassword" method="post">
             <h3>Update your password!</h3>
-            <input type="hidden" name="userID" value="<%= user.userID %>">
+             <div class="edit-item">
+                <input type="hidden" name="userID" value="<%= user.userID %>">
 
             <label for="passwordOrig">Type your original password</label>
             <input name="passwordOrig">
-
+                <br>
+                <br>
             <label for="passwordNew">Type your new password</label>
             <input name="passwordNew">
+             </div>
+            
 
-            <div class="reg-text button-div">
-                <button class="button">Update Password</button>
+            <div class="update-buttondiv">
+                <button class="update-button">Update Password</button>
             </div> 
 
         </form>
