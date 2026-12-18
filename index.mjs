@@ -303,16 +303,20 @@ app.post('/createOrder', isUserAuthenticated, async (req, res) => {
 
         await connection.commit();
 
-        res.send(
-            `Order placed successfully! Your order total is $${totalCost.toFixed(2)}.`
-        );
+        let info = "Order placed successfully! Your order total is: $" + totalCost;
+
+        res.render('orderConfirmation.ejs', {infoText: info});
+
 
     } catch (error) {
         await connection.rollback();
 
         console.error('CREATE ORDER ERROR:', error);
 
-        res.status(500).send('Unable to place your order.');
+        res.status(500);
+
+        let info = "Unable to place your order.";
+        res.render('orderConfirmation.ejs', {infoText: info});
 
     } finally {
         connection.release();
@@ -528,6 +532,10 @@ async function isUniqueFood(foodID, orderID) {
     }
 
     return false;
+}
+
+async function wait(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 /**

@@ -12,29 +12,46 @@
 
     <form action="/createOrder" method="POST">
 
-        <% for (let food of foods) { %>
+        <div class="order-container">
 
-            <div>
+            <% for (let food of foods) { %>
+
+            <div class="order-item">
                 <label>
                     
             <%= food.name %> - $<%= food.cost %>
                 </label>
 
-                <label>
+                <img
+                    src="<%= food.url %>"
+                    alt="<%= food.name %>"
+                    class="menu-image"
+                >
+                <div>
+                    <label>
                     Quantity:
+                    </label>
                     <input
                         type="number"
                          name="items[<%= food.foodID %>_quantity]"
                          min="0"
                          value="0">
-                </label>
+                
+                </div>
+                
             </div>
 
         <% } %>
 
-        <br>
+            
+        </div>
 
-        <button type="submit">Place Order</button>
+        
+
+        <div class="order-buttondiv">
+           <button type="submit" class="order-button">Place Order</button> 
+        </div>
+
 
     </form>
 
