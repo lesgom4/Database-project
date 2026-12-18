@@ -1,45 +1,58 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Place an Order | Marina Bakery</title>
-</head>
-<body>
+
 <%- include('partials/includes') %>
 <%- include('partials/navbar') %>
+
+<main class="order-page">
+
     <h1>Place Your Order</h1>
+
+    <div class="order-subtitle">
+        Choose your favorite bakery treats!
+    </div>
 
     <form action="/createOrder" method="POST">
 
-        <% for (let food of foods) { %>
+        <div class="order-container">
 
-            <div>
-                <label>
-                    
-            <%= food.name %> - $<%= food.cost %>
-                </label>
+            <% for (let food of foods) { %>
 
-                <label>
-                    Quantity:
+                <div class="order-item">
+
+                    <img
+                        src="<%= food.url %>"
+                        alt="<%= food.name %>"
+                        class="order-image"
+                    >
+
+                    <h2><%= food.name %></h2>
+
+                    <p class="order-price">
+                        $<%= food.cost %>
+                    </p>
+
+                    <label for="quantity-<%= food.foodID %>">
+                        Quantity:
+                    </label>
+
                     <input
                         type="number"
-                         name="items[<%= food.foodID %>_quantity]"
-                         min="0"
-                         value="0">
-                </label>
-            </div>
+                        id="quantity-<%= food.foodID %>"
+                        name="items[<%= food.foodID %>_quantity]"
+                        min="0"
+                        value="0"
+                    >
 
-        <% } %>
+                </div>
 
-        <br>
+            <% } %>
 
-        <button type="submit">Place Order</button>
+        </div>
+
+        <button type="submit" class="order-button">
+            Place Order
+        </button>
 
     </form>
 
-    <footer>
-    <p>&copy; 2026 Marina Bakery.</p>
-    </footer>
-</body>
-</html>
+</main>
+

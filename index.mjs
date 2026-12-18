@@ -322,9 +322,9 @@ app.post('/createOrder', isUserAuthenticated, async (req, res) => {
 
         await connection.commit();
 
-        res.send(
-            `Order placed successfully! Your order total is $${totalCost.toFixed(2)}.`
-        );
+        res.render('createOrder.ejs', {
+    total: totalCost
+});
 
     } catch (error) {
         await connection.rollback();

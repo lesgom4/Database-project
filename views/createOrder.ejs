@@ -1,0 +1,26 @@
+
+<%- include('partials/includes') %>
+<%- include('partials/navbar') %>
+
+<main class="success-page">
+
+    <div class="success-card">
+
+        <i class="bi bi-check-circle-fill success-icon"></i>
+
+        <h1>Order Placed Successfully!</h1>
+
+        <p>Thank you for ordering from Marina Bakery.</p>
+
+        <h2>Your Order Total:</h2>
+
+        <h2 class="success-total">$<%= total.toFixed(2) %></h2>
+
+        <a href="/menu" class="success-button">
+            Back to Menu
+        </a>
+
+    </div>
+
+</main>
+
