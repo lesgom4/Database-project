@@ -8,6 +8,8 @@ const app = express();
 
 app.set('view engine', 'ejs');
 app.use(express.static('public'));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 
 app.use((req, res, next) => {
@@ -168,6 +170,10 @@ async function toggleFavorite(foodID, heart) {
 
     let url = isFavorite ? '/unlikeFood' : '/likeFood';
 
+    console.log("Heart clicked!");
+    console.log("Food ID:", foodID);
+    console.log("Sending request to:", url);
+
     try {
         let response = await fetch(url, {
             method: 'POST',
@@ -179,23 +185,24 @@ async function toggleFavorite(foodID, heart) {
 
         let result = await response.json();
 
+        console.log("Server response:", result);
+
         if (response.ok && result.successful) {
 
             if (isFavorite) {
-                heart.classList.remove('bi-heart-fill');
-                heart.classList.add('bi-heart');
+                heart.classList.replace('bi-heart-fill', 'bi-heart');
             } else {
-                heart.classList.remove('bi-heart');
-                heart.classList.add('bi-heart-fill');
+                heart.classList.replace('bi-heart', 'bi-heart-fill');
             }
 
+            console.log("Heart updated!");
+
         } else {
-            alert('Unable to update favorite.');
+            console.log("Favorite was not saved.");
         }
 
     } catch (error) {
-        console.log(error);
-        alert('Something went wrong.');
+        console.log("Error:", error);
     }
 }
 
@@ -583,8 +590,59 @@ app.get('/api/foods', async (req, res) => {
     }
 }); 
 
-add listFoodData function to get food information from NOMS API and send it to the browser
+listFoodData function to get food information from NOMS API and send it to the browser
+async function searchFood() {
 
+    const search = document.getElementById('foodSearch').value;
+
+    try {
+        const response = await fetch(
+            `/api/foods?search=${encodeURIComponent(search)}`
+        );
+
+        const foodData = await response.json();
+
+        if (!response.ok) {
+            throw new Error('Unable to retrieve food information.');
+        }
+
+        listFoodData(foodData);
+
+    } catch (error) {
+        console.log(error);
+
+        document.getElementById('foodResults').textContent =
+            'Unable to load food information.';
+    }
+}
+
+
+function listFoodData(foodData) {
+
+    const results = document.getElementById('foodResults');
+
+    results.innerHTML = '';
+
+    //  assume the API returns an array called foods.
+
+    const foods = foodData.foods;
+
+    if (!foods || foods.length === 0) {
+        results.textContent = 'No foods found.';
+        return;
+    }
+
+    for (let food of foods) {
+
+        const foodItem = document.createElement('div');
+
+        const foodName = document.createElement('h3');
+        foodName.textContent = food.name;
+
+        foodItem.appendChild(foodName);
+        results.appendChild(foodItem);
+    }
+}
 */
 
 app.get('/menu', isUserAuthenticated, async (req, res) => {
