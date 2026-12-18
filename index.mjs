@@ -329,9 +329,9 @@ app.post('/createOrder', isUserAuthenticated, async (req, res) => {
 
         await connection.commit();
 
-        let info = "Order placed successfully! Your order total is: $" + totalCost;
-
-        res.render('orderConfirmation.ejs', {infoText: info});
+        res.render('createOrder.ejs', {
+    total: totalCost
+});
 
     } catch (error) {
         await connection.rollback();
